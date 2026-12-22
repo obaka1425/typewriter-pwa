@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打字機寫作</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#262220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="打字機">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACdUlEQVR42u3dMU4yQRiAYSF7DGMIBRWtR9HG89noUWw5gDEexIKGwELMl5lh55vn6X78EmF9M7uT0fyr3XbzAHPWLgHiQByIA3EgDsSBOBAH4kAcIA7EgTgQB+JAHPRhWsj7OBy+/DBO7ffPVg7cVhAH4kAciAPEgTgQB+JAHIgDcSAOxIE4QByIA3EgDsSBOBAH4kAciAPEgTgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDgQB+JAHIgDcSAOxIE4EAeIA3EQtdptNw2+zebp0bUu6/vnt/a3mGTRqeOFrZrIJAuJtH7mUEb7RPqIQxk5+lgrQx+2stw7DstGpsXDykGTOCwbyRYPKwfiQByIgxamhbyPj8/303++vrwZ/udw8pXj7FrMvmJ4xDiuffLZ1w0PFMftz3z2VcMeSLFbQRyIA3GUdnsHf/ZVw8OtHNc+8+zrhoe7rVx+8hvXwnAzJf+oye9zLESpv1TwQIo4EAcFObLvfjj5yuEUPjycPA6n8OHh5HE4hQ8PeyDFbgVxIA7EUYJT+PDwECuHU/jw8BC3Fafw4eGqHNkn5MgeuxXEwQI5su9+OPnK4RQ+PJw8Dqfw4eHkcTiFDw97IMVuBXEgDsRRglP48PAQK4dT+PBwT3GEDwOdwoeHC/4ULhX+r0Od2t9dwTjWi31n3P36263QMA6LR45lo9bKoY8EZVS8reij9zIeqv6yz/Ed27/0mEX1OCTSbxaN4nCXsVtBHIgDxIE4EAfiQByIA3EgDsSBOBAHiANxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAHiANxIA7EQSt/v9v+MwdHtlUAAAAASUVORK5CYII=">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:radial-gradient(1200px 700px at 50% 0%,#4a4038,#262220 70%);color:#f3ead9;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;position:relative;z-index:30}
+header .title{font-weight:700;letter-spacing:.1em}
+header input{background:transparent;border:0;border-bottom:1px solid #6b5d4f;color:#f3ead9;font-size:15px;padding:4px 2px;width:200px;outline:none}
+header .sp{flex:1}
+header button,header select{background:#3a332d;color:#f3ead9;border:1px solid #6b5d4f;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:14px}
+header button:hover{background:#4a4038}
+#meta{font-size:13px;color:#c9b896}
+#stage{position:relative;height:calc(100vh - 54px);overflow:hidden}
+#paperWrap{position:absolute;left:50%;bottom:238px;width:860px;will-change:transform}
+#paper{background:linear-gradient(#fdfaf2,#f7f0dd);color:#22201e;min-height:640px;padding:70px 70px 120px;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 60px rgba(180,150,100,.18);border-radius:3px 3px 0 0}
+.line{font-family:"Courier New",Courier,monospace;font-size:21px;line-height:34px;height:34px;white-space:pre;position:relative}
+.cell{display:inline-block;width:12.6px;position:relative;text-align:center}
+.cell span{position:absolute;left:0;top:0;width:100%}
+#guide{position:absolute;left:50%;bottom:238px;width:2px;height:46vh;background:linear-gradient(transparent,rgba(220,180,90,.0));pointer-events:none;z-index:5}
+#machine{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(980px,96vw);z-index:20;filter:drop-shadow(0 -8px 24px rgba(0,0,0,.5))}
+#platen{position:relative;height:54px;margin:0 30px;background:linear-gradient(#5a524c,#2e2a27 45%,#171514);border-radius:27px;box-shadow:inset 0 6px 10px rgba(255,255,255,.18),inset 0 -10px 14px rgba(0,0,0,.7)}
+#platen:before,#platen:after{content:"";position:absolute;top:50%;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7a6f64,#241f1c 70%);transform:translateY(-50%)}
+#platen:before{left:-40px}#platen:after{right:-40px}
+#rail{height:12px;margin:6px 10px 0;background:linear-gradient(#8b7d6c,#4a4038);border-radius:6px;position:relative}
+#rail:after{content:"";position:absolute;left:50%;top:-16px;width:10px;height:26px;background:#c8a24a;border-radius:3px;transform:translateX(-50%)}
+#body{background:linear-gradient(#4c443d,#2b2622 60%,#1d1a17);border-radius:26px 26px 0 0;padding:14px 40px 22px;margin-top:8px;box-shadow:inset 0 2px 0 rgba(255,255,255,.15)}
+#basket{height:74px;position:relative;overflow:hidden}
+#basket .arc{position:absolute;left:50%;bottom:-118px;width:560px;height:190px;border:3px solid #6b5d4f;border-radius:50%;transform:translateX(-50%);opacity:.7}
+#typebar{position:absolute;left:50%;bottom:6px;width:5px;height:66px;background:linear-gradient(#d8c9a8,#8b7d6c);border-radius:3px;transform-origin:50% 100%;transform:translateX(-50%) rotate(0deg);opacity:0}
+#typebar:after{content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:20px;height:14px;background:#3a332d;border:1px solid #c8a24a;border-radius:3px}
+#ribbon{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:130px;height:16px;background:linear-gradient(90deg,#222 45%,#7a1f1f 55%,#222);border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.spool{position:absolute;bottom:26px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#c8a24a 0 18%,#2b2622 19% 62%,#6b5d4f 63% 70%,#1d1a17 71%)}
+.spool.l{left:12%}.spool.r{right:12%}
+.krow{display:flex;justify-content:center;gap:9px;margin-top:9px}
+.key{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fffdf6,#e9dfc9 65%,#b8a888);color:#2b2622;border:3px solid #17140f;box-shadow:0 5px 0 #100e0c,0 8px 14px rgba(0,0,0,.55),inset 0 0 0 2px #8b7d6c;font-family:"Courier New",monospace;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;transition:transform .045s,box-shadow .045s;user-select:none}
+.key.down{transform:translateY(5px);box-shadow:0 0 0 #100e0c,0 3px 8px rgba(0,0,0,.55),inset 0 0 0 2px #8b7d6c;background:radial-gradient(circle at 38% 32%,#ffe9b8,#e9cf9a 65%,#b89868)}
+#spacebar{width:380px;height:34px;border-radius:17px;background:linear-gradient(#3a332d,#211d1a);border:2px solid #100e0c;box-shadow:0 5px 0 #100e0c;margin:14px auto 0;transition:transform .045s,box-shadow .045s}
+#spacebar.down{transform:translateY(5px);box-shadow:0 0 0 #100e0c}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:252px;z-index:25;background:rgba(20,16,12,.78);padding:9px 18px;border-radius:999px;font-size:14px;color:#f3ead9;pointer-events:none;transition:opacity .5s}
+#mobileNote{display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:40;background:#7a1f1f;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;white-space:nowrap}
+@media (max-width:820px){#mobileNote{display:block}.key{width:34px;height:34px;font-size:12px}.krow{gap:5px}#body{padding:10px 8px 16px}#spacebar{width:220px}header input{width:110px}}
+#hidden{position:absolute;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+ <span class="title">打字機寫作</span>
+ <input id="docTitle" value="Untitled">
+ <select id="docList"></select>
+ <button id="newDoc">新文章</button>
+ <button id="delDoc">刪除</button>
+ <span class="sp"></span>
+ <span id="meta"></span>
+ <button id="soundBtn">音效：開</button>
+ <button id="exportBtn">匯出 .txt</button>
+</header>
+<div id="stage">
+ <div id="mobileNote">建議使用電腦與實體鍵盤，體驗最好</div>
+ <div id="paperWrap"><div id="paper"></div></div>
+ <div id="hint">點一下畫面，開始打字（英文）</div>
+ <div id="machine">
+  <div id="platen"></div>
+  <div id="rail"></div>
+  <div id="body">
+   <div id="basket"><div class="arc"></div><div class="spool l"></div><div class="spool r"></div><div id="ribbon"></div><div id="typebar"></div></div>
+   <div id="keys"></div>
+   <div id="spacebar"></div>
+  </div>
+ </div>
+</div>
+<input id="hidden" autocomplete="off" autocapitalize="off">
+<script>
+"use strict";
+const CHAR_W=12.6,LINE_H=34,MAX_COL=72,BELL_COL=MAX_COL-6,LINES_PER_PAGE=38;
+const KEY="typewriter-pwa-v1";
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
+if(!db||!db.docs||!db.docs.length){
+ db={docs:[{id:1,title:"Untitled",lines:[[]]}],current:1};
+}
+let doc=db.docs.find(d=>d.id===db.current)||db.docs[0];
+let col=doc.lines[doc.lines.length-1].length;
+let bellRung=col>=BELL_COL,soundOn=true,returning=false;
+const paperWrap=document.getElementById("paperWrap"),paper=document.getElementById("paper"),
+ hint=document.getElementById("hint"),meta=document.getElementById("meta"),
+ titleInput=document.getElementById("docTitle"),docList=document.getElementById("docList");
+function save(){db.current=doc.id;localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function ink(ch,seed){
+ let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;
+ const op=.72+(h%28)/100,dy=((h>>3)%5-2)*.45,rot=((h>>5)%5-2)*.5;
+ return `<span style="opacity:${op};transform:translateY(${dy}px) rotate(${rot}deg)">${esc(ch)}</span>`;
+}
+function renderPaper(){
+ paper.innerHTML=doc.lines.map((line,li)=>
+  `<div class="line">${line.map((cell,ci)=>`<span class="cell">${[...cell].map((ch,k)=>ink(ch,li+":"+ci+":"+k+ch)).join("")}</span>`).join("")}</div>`
+ ).join("");
+ updateMeta();positionPaper(false);
+}
+function updateMeta(){
+ const text=doc.lines.map(l=>l.map(c=>c.slice(-1)).join("")).join("\n");
+ const words=(text.match(/[A-Za-z0-9']+/g)||[]).length;
+ const page=Math.floor((doc.lines.length-1)/LINES_PER_PAGE)+1;
+ meta.textContent=`${words} words · page ${page} · line ${doc.lines.length}`;
+}
+function positionPaper(animate){
+ const marginX=70; // paper padding-left
+ const x=-(marginX+col*CHAR_W);
+ const y=Math.max(0,500-(doc.lines.length-1)*LINE_H);
+ paperWrap.style.transition=animate?"transform .48s cubic-bezier(.22,1.4,.36,1)":"transform .07s linear";
+ paperWrap.style.transform=`translateX(${x}px) translateY(${y}px)`;
+}
+function refreshDocList(){
+ docList.innerHTML=db.docs.map(d=>`<option value="${d.id}" ${d.id===doc.id?"selected":""}>${esc(d.title||"Untitled")}</option>`).join("");
+ titleInput.value=doc.title||"Untitled";
+}
+function openDoc(id){
+ doc=db.docs.find(d=>d.id===id)||db.docs[0];
+ col=doc.lines[doc.lines.length-1].length;bellRung=col>=BELL_COL;
+ refreshDocList();renderPaper();save();
+}
+/* ---- sound: all synthesized ---- */
+let AC=null;
+function audio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function noiseBuf(ac){const b=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+let NB=null;
+function clack(space){
+ if(!soundOn)return;const ac=audio();if(!NB)NB=noiseBuf(ac);const t=ac.currentTime;
+ const src=ac.createBufferSource();src.buffer=NB;
+ const bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=space?900:2400+Math.random()*700;bp.Q.value=1.1;
+ const g=ac.createGain();g.gain.setValueAtTime(space?.5:.42,t);g.gain.exponentialRampToValueAtTime(.001,t+(space?.09:.055));
+ src.connect(bp).connect(g).connect(ac.destination);src.start(t);src.stop(t+.12);
+ const o=ac.createOscillator(),og=ac.createGain();o.type="sine";o.frequency.setValueAtTime(space?150:210,t);
+ o.frequency.exponentialRampToValueAtTime(70,t+.06);
+ og.gain.setValueAtTime(space?.35:.2,t);og.gain.exponentialRampToValueAtTime(.001,t+.07);
+ o.connect(og).connect(ac.destination);o.start(t);o.stop(t+.08);
+}
+function bell(){
+ if(!soundOn)return;const ac=audio(),t=ac.currentTime;
+ [2093,2637,3520].forEach((f,i)=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;
+  g.gain.setValueAtTime(.16/(i+1),t);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.15);
+ });
+}
+function carriageReturn(){
+ if(!soundOn)return;const ac=audio();if(!NB)NB=noiseBuf(ac);const t=ac.currentTime;
+ const src=ac.createBufferSource();src.buffer=NB;src.loop=true;
+ const bp=ac.createBiquadFilter();bp.type="bandpass";bp.Q.value=2;
+ bp.frequency.setValueAtTime(700,t);bp.frequency.exponentialRampToValueAtTime(2600,t+.32);
+ const g=ac.createGain();g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(.22,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.4);
+ src.connect(bp).connect(g).connect(ac.destination);src.start(t);src.stop(t+.45);
+ const o=ac.createOscillator(),og=ac.createGain();o.type="sine";
+ o.frequency.setValueAtTime(180,t+.38);o.frequency.exponentialRampToValueAtTime(65,t+.5);
+ og.gain.setValueAtTime(.4,t+.38);og.gain.exponentialRampToValueAtTime(.001,t+.55);
+ o.connect(og).connect(ac.destination);o.start(t+.38);o.stop(t+.58);
+}
+/* ---- keyboard visual ---- */
+const rows=["1234567890-=","QWERTYUIOP","ASDFGHJKL;'","ZXCVBNM,.?"];
+const keysEl=document.getElementById("keys"),keyEls={};
+rows.forEach(r=>{
+ const row=document.createElement("div");row.className="krow";
+ [...r].forEach(ch=>{
+  const k=document.createElement("div");k.className="key";k.textContent=ch;
+  row.appendChild(k);keyEls[ch]=k;keyEls[ch.toLowerCase()]=k;
+ });
+ keysEl.appendChild(row);
+});
+const typebar=document.getElementById("typebar"),spacebar=document.getElementById("spacebar");
+function strike(ch){
+ const k=ch===" "?spacebar:keyEls[ch.toUpperCase()]||keyEls[ch];
+ if(k){k.classList.add("down");setTimeout(()=>k.classList.remove("down"),85)}
+ if(ch!==" "){
+  typebar.style.transition="none";typebar.style.opacity=1;
+  typebar.style.transform=`translateX(-50%) rotate(${(Math.random()*10-5)}deg) scaleY(.55)`;
+  requestAnimationFrame(()=>{typebar.style.transition="transform .09s ease-out,opacity .16s";
+   typebar.style.transform="translateX(-50%) rotate(0deg) scaleY(1)";typebar.style.opacity=0;});
+ }
+}
+/* ---- typing ---- */
+function typeChar(ch){
+ if(returning)return;
+ const line=doc.lines[doc.lines.length-1];
+ while(line.length<=col)line.push("");
+ line[col]=(line[col]||"")+ch;
+ col++;
+ strike(ch);clack(ch===" ");
+ renderPaper();save();
+ if(col===BELL_COL&&!bellRung){bellRung=true;bell()}
+ if(col>=MAX_COL+14){/* carriage keeps running off, like a real machine */}
+}
+function backspace(){
+ if(returning||col===0)return;
+ col--;clack(true);positionPaper(false);save();
+ if(col<BELL_COL)bellRung=false;
+}
+function newline(){
+ if(returning)return;returning=true;
+ bell();carriageReturn();
+ doc.lines.push([]);col=0;bellRung=false;
+ renderPaper();save();
+ positionPaper(true);
+ setTimeout(()=>{returning=false},500);
+}
+const hidden=document.getElementById("hidden");
+document.getElementById("stage").addEventListener("click",()=>{audio();hidden.focus();hint.style.opacity=0});
+document.addEventListener("keydown",e=>{
+ if(e.target===titleInput||e.target===docList)return;
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ hint.style.opacity=0;
+ if(e.key==="Enter"){e.preventDefault();audio();newline()}
+ else if(e.key==="Backspace"){e.preventDefault();audio();backspace()}
+ else if(e.key==="Tab"){e.preventDefault();audio();for(let i=0;i<4;i++)typeChar(" ")}
+ else if(e.key.length===1){
+  const code=e.key.charCodeAt(0);
+  if(code>=32&&code<=126){e.preventDefault();audio();typeChar(e.key)}
+  else{hint.textContent="這台打字機只能打英文";hint.style.opacity=1;
+   setTimeout(()=>hint.style.opacity=0,1600)}
+ }
+});
+titleInput.addEventListener("input",()=>{doc.title=titleInput.value;save();refreshDocList();titleInput.focus()});
+docList.addEventListener("change",()=>openDoc(parseInt(docList.value)));
+document.getElementById("newDoc").onclick=()=>{
+ const id=Math.max(...db.docs.map(d=>d.id))+1;
+ db.docs.push({id,title:"Untitled",lines:[[]]});openDoc(id);
+};
+document.getElementById("delDoc").onclick=()=>{
+ if(db.docs.length===1){alert("只剩這一篇，不能刪");return}
+ if(!confirm(`刪除「${doc.title}」？`))return;
+ db.docs=db.docs.filter(d=>d.id!==doc.id);openDoc(db.docs[0].id);
+};
+document.getElementById("soundBtn").onclick=e=>{
+ soundOn=!soundOn;e.target.textContent="音效："+(soundOn?"開":"關");if(soundOn)audio();
+};
+document.getElementById("exportBtn").onclick=()=>{
+ const text=doc.lines.map(l=>l.map(c=>c.slice(-1)).join("")).join("\n");
+ const blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=(doc.title||"typewriter")+".txt";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+refreshDocList();renderPaper();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
